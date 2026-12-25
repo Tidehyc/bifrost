@@ -108,7 +108,7 @@ var limitOwners = []limitOwner{
 	},
 	{
 		scope: configstoreTables.ModelConfigScopeVirtualKey, noun: "virtual key", section: "virtual_keys", lockedAt: 3,
-		table: configstoreTables.TableVirtualKey{}.TableName(), link: configstoreTables.V2LinkModelConfig,
+		table: configstoreTables.TableVirtualKey{}.TableName(), link: configstoreTables.V2LinkModelConfig, windows: true,
 		entries: func(g *configstore.GovernanceConfig) []ownerEntry {
 			return entriesOf(g.VirtualKeys, func(vk *configstoreTables.TableVirtualKey) ownerEntry {
 				limits := make([]ownerLimits, 1, 1+len(vk.ProviderConfigs))
