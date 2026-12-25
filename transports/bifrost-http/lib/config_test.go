@@ -31512,6 +31512,18 @@ func TestSQLite_CalendarAlignedSwitchedOnKeepsSpend(t *testing.T) {
 						// Already aligned: nothing switched on, so the windows are left as they were.
 						want = opened
 					}
+					if alignedBefore && len(windows) > 0 {
+						// The period has ended, so a read shows a limit with windows as unused. What is saved stays.
+						var counters []tables.TableLimitCounter
+						require.NoError(t, config.ConfigStore.DB().Find(&counters).Error)
+						require.Len(t, counters, len(windows))
+						for _, c := range counters {
+							assert.EqualValues(t, 7, c.Cost, "%s lost its usage", c.WindowID)
+							assert.EqualValues(t, 7, c.Tokens, "%s lost its usage", c.WindowID)
+							assert.True(t, c.WindowStart.Equal(want), "%s: window_start %s, want %s", c.WindowID, c.WindowStart, want)
+						}
+						return
+					}
 					shown, err := config.ConfigStore.GetGovernanceConfig(ctx)
 					require.NoError(t, err)
 					for _, id := range tc.budgets {
