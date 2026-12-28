@@ -95,6 +95,48 @@ RateLimit:
       type: number
       readOnly: true
 
+LimitWindow:
+  type: object
+  description: What a limit allows in one reset period. It caps cost, tokens or requests, or several of them.
+  required:
+    - reset
+  properties:
+    id:
+      type: string
+      description: Send it back to keep the window's usage when its period changes. Omit it for a new window.
+    reset:
+      $ref: '#/BudgetResetDuration'
+    reset_config:
+      $ref: '#/BudgetResetConfig'
+    cost:
+      type: number
+      description: Cap in dollars. `0` allows no spend.
+    tokens:
+      type: integer
+      format: int64
+    requests:
+      type: integer
+      format: int64
+
+Limit:
+  type: object
+  nullable: true
+  description: >-
+    The limit in one object, with one window per reset period. It says the same
+    as `budgets`, `rate_limit` and `calendar_aligned`, and answers show both
+    forms. Send either. When both are sent, the one that differs from what is
+    stored counts; when both do and disagree, the answer is 400 and names the
+    field.
+  properties:
+    calendar_aligned:
+      type: boolean
+    exclude_cached_read_tokens:
+      type: boolean
+    windows:
+      type: array
+      items:
+        $ref: '#/LimitWindow'
+
 ProviderConfig:
   type: object
   required:
@@ -121,6 +163,8 @@ ProviderConfig:
         $ref: '#/Budget'
     rate_limit:
       $ref: '#/RateLimit'
+    limit:
+      $ref: '#/Limit'
 
 AccessProfileVirtualMCPLink:
   type: object
@@ -258,6 +302,8 @@ AccessProfile:
         $ref: '#/Budget'
     rate_limit:
       $ref: '#/RateLimit'
+    limit:
+      $ref: '#/Limit'
     calendar_aligned:
       type: boolean
     allow_all_providers:
@@ -367,6 +413,8 @@ CreateAccessProfileRequest:
         $ref: '#/Budget'
     rate_limit:
       $ref: '#/RateLimit'
+    limit:
+      $ref: '#/Limit'
     calendar_aligned:
       type: boolean
     allow_all_providers:
@@ -454,6 +502,8 @@ UpdateAccessProfileRequest:
       nullable: true
       allOf:
         - $ref: '#/RateLimit'
+    limit:
+      $ref: '#/Limit'
     calendar_aligned:
       type: boolean
       nullable: true

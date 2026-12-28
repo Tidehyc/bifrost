@@ -26,6 +26,7 @@
 
 ## ✨ Features
 
+- **Limits per period (breaking)** - A budget and a rate limit on the same thing are now one limit, with one entry per reset period that caps cost, tokens and requests together. `budgets`, `rate_limit` and `calendar_aligned` are still accepted and returned, and files that are not changed keep working. Two budgets on one period become one with the lower cap, a rate limit's ID changes once at the upgrade, a budget and a rate limit with the same period reset together, a changed period ends its overrides, and a cap on a new period starts at zero. Logs no longer name the budget or rate limit of a limit deleted since. Stop every v2.x node before the first v3.0.0 start. See the [migration guide](/migration-guides/v3.0.0#breaking-change-3-limits-are-counted-per-period).
 - **CoreWeave Forge provider** - Added `coreweave_forge` provider config, key schema (`coreweave_forge_key_config.project`), and per-key API/config.json persistence
 - **Alchemy Provider** - New `alchemy` provider for chat, Responses, text completions, audio transcriptions, Decisions and list models
 
@@ -160,6 +161,7 @@
 
 ## 🗄️ Database Migrations
 
+- **Limits** - The first start converts stored budgets, rate limits and model limits, with their usage, reset dates and overrides, to `governance_limits`, `governance_limit_windows` and `governance_limit_counters`. The old rows stay and nothing reads them. Do not start v2.x on the database afterwards: to go back, restore the backup.
 - **add_agent_push_config_secret_storage_column** - Adds a nullable `secret_storage` column to `config_agent_push_configs`. It is a catalog change only: no row is read, rewritten or backfilled, and the lock wait is bounded. Older binaries ignore the column. Non-reversible: dropping it would lose how each push registration's callback secrets are stored.
 - **add_coreweave_forge_key_config_column** - Adds a nullable `coreweave_forge_project` column to `config_keys` for the optional per-key CoreWeave Forge billing project. No existing row is rewritten. Reversible: rolls back by dropping the column.
 - `normalize_virtual_key_is_active` sets legacy NULL active states to `true` during startup. The migration is irreversible because repaired keys and previously active keys have the same stored value.
